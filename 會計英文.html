@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>會計與財務英文單字測驗系統</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              900: '#134e4a',
+            },
+            slate: {
+              850: '#1e293b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.97) translateY(4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('setup')">
+        <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm">
+          <!-- Accounting Ledger Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">會計與財務英文詞彙測驗</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">IFRS 財報專業術語 ・ 中英雙向互動訓練</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-100 p-1 rounded-xl">
+        <button id="nav-setup" onclick="switchView('setup')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-teal-700 shadow-sm">
+          測驗設定
+        </button>
+        <button id="nav-wrong" onclick="switchView('wrong')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          <span>錯題本</span>
+          <span id="wrong-badge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-rose-100 text-rose-700 font-bold">0</span>
+        </button>
+        <button id="nav-glossary" onclick="switchView('glossary')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          單字總表
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: SETUP ==================== -->
+    <section id="view-setup" class="animate-pop">
+      <div class="bg-white rounded-2xl border border-slate-200 card-shadow p-6 sm:p-8 max-w-2xl mx-auto">
+        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">自訂測驗參數</h2>
+            <p class="text-sm text-slate-500 mt-0.5">選擇題型、翻譯方向與財報科目範圍開始練習</p>
+          </div>
+          <span id="total-vocab-pill" class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-semibold border border-teal-100">
+            收錄 122 組詞彙
+          </span>
+        </div>
+
+        <div class="space-y-6">
+          <!-- 1. Quiz Mode -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2.5">1. 作答模式</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" data-group="mode" data-value="choice" onclick="selectOption('mode', 'choice')"
+                class="option-btn active-opt text-left p-4 rounded-xl border-2 border-teal-600 bg-teal-50/50 transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-teal-900 text-sm sm:text-base">四選一選擇題</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-teal-600 text-white font-medium">快速刷題</span>
+                </div>
+                <p class="text-xs text-slate-600">支援鍵盤數字鍵 1–4 快速作答，適合培養語感與快速記憶。</p>
+              </button>
+
+              <button type="button" data-group="mode" data-value="spelling" onclick="selectOption('mode', 'spelling')"
+                class="option-btn text-left p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-slate-800 text-sm sm:text-base">拼寫輸入模式</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">精準背誦</span>
+                </div>
+                <p class="text-xs text-slate-500">支援彈性比對（忽略大小寫、括號說明與空格差異），附提示功能。</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Translation Direction -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2.5">2. 翻譯方向</label>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" data-group="direction" data-value="en2zh" onclick="selectOption('direction', 'en2zh')"
+                class="option-btn active-opt py-3 px-3 rounded-xl border-2 border-teal-600 bg-teal-50/50 font-semibold text-sm text-teal-900 text-center transition-all">
+                英翻中
+                <span class="block text-[11px] font-normal text-teal-700 mt-0.5">English → 中文</span>
+              </button>
+              <button type="button" data-group="direction" data-value="zh2en" onclick="selectOption('direction', 'zh2en')"
+                class="option-btn py-3 px-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white font-semibold text-sm text-slate-700 text-center transition-all">
+                中翻英
+                <span class="block text-[11px] font-normal text-slate-500 mt-0.5">中文 → English</span>
+              </button>
+              <button type="button" data-group="direction" data-value="mixed" onclick="selectOption('direction', 'mixed')"
+                class="option-btn py-3 px-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white font-semibold text-sm text-slate-700 text-center transition-all">
+                隨機混合
+                <span class="block text-[11px] font-normal text-slate-500 mt-0.5">雙向隨機出題</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Category Filter -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2.5">3. 財報類別範圍</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="button" data-group="category" data-value="all" onclick="selectOption('category', 'all')"
+                class="option-btn active-opt py-2.5 px-3 rounded-xl border-2 border-teal-600 bg-teal-50/50 font-semibold text-sm text-teal-900 text-center transition-all">
+                全部詞彙 (<span id="count-all">0</span>)
+              </button>
+              <button type="button" data-group="category" data-value="income" onclick="selectOption('category', 'income')"
+                class="option-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white font-semibold text-sm text-slate-700 text-center transition-all">
+                綜合損益表 (<span id="count-income">0</span>)
+              </button>
+              <button type="button" data-group="category" data-value="balance" onclick="selectOption('category', 'balance')"
+                class="option-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white font-semibold text-sm text-slate-700 text-center transition-all">
+                資產負債與權益 (<span id="count-balance">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Question Count -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2.5">4. 測驗題數</label>
+            <div class="grid grid-cols-4 gap-2.5">
+              <button type="button" data-group="limit" data-value="10" onclick="selectOption('limit', '10')"
+                class="option-btn py-2.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white font-semibold text-sm text-slate-700 transition-all">
+                10 題
+              </button>
+              <button type="button" data-group="limit" data-value="20" onclick="selectOption('limit', '20')"
+                class="option-btn active-opt py-2.5 rounded-xl border-2 border-teal-600 bg-teal-50/50 font-semibold text-sm text-teal-900 transition-all">
+                20 題
+              </button>
+              <button type="button" data-group="limit" data-value="50" onclick="selectOption('limit', '50')"
+                class="option-btn py-2.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white font-semibold text-sm text-slate-700 transition-all">
+                50 題
+              </button>
+              <button type="button" data-group="limit" data-value="all" onclick="selectOption('limit', 'all')"
+                class="option-btn py-2.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white font-semibold text-sm text-slate-700 transition-all">
+                全部題目
+              </button>
+            </div>
+          </div>
+
+          <!-- Start Button -->
+          <div class="pt-2">
+            <button onclick="startQuiz(false)" class="w-full py-3.5 px-6 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-teal-600/20 transition-all flex items-center justify-center gap-2">
+              <span>開始測驗</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE QUIZ ==================== -->
+    <section id="view-quiz" class="hidden animate-pop max-w-2xl mx-auto">
+      <!-- Progress & Status Bar -->
+      <div class="mb-4 flex items-center justify-between text-sm">
+        <button onclick="quitQuiz()" class="text-slate-500 hover:text-slate-800 font-medium flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-slate-200/60 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>結束測驗</span>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <span class="text-slate-600 font-semibold">
+            進度：<span id="quiz-progress-text" class="text-teal-700">1 / 20</span>
+          </span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-xs border border-emerald-200">
+            答對：<span id="quiz-score-text">0</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-6">
+        <div id="quiz-progress-bar" class="h-full bg-teal-600 transition-all duration-300 ease-out" style="width: 5%"></div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="question-card" class="bg-white rounded-2xl border border-slate-200 card-shadow p-6 sm:p-8">
+        <!-- Badges Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div class="flex items-center gap-2">
+            <span id="q-direction-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+              英翻中
+            </span>
+            <span id="q-category-badge" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">
+              綜合損益表
+            </span>
+          </div>
+
+          <!-- Audio Pronunciation Button -->
+          <button id="btn-speak" onclick="speakCurrentEnglish()" title="朗讀英文發音 (快捷鍵 R)"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-semibold transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <span id="speak-label">朗讀英文</span>
+          </button>
+        </div>
+
+        <!-- Prompt Text -->
+        <div class="py-4 sm:py-6 text-center">
+          <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2" id="q-instruction">請選出正確的中文翻譯</p>
+          <h3 id="q-prompt" class="text-2xl sm:text-3xl font-bold text-slate-900 leading-snug break-words px-2">
+            consolidated
+          </h3>
+        </div>
+
+        <!-- Multiple Choice Container -->
+        <div id="choice-container" class="mt-4 space-y-3">
+          <!-- Options injected by JS -->
+        </div>
+
+        <!-- Spelling Input Container -->
+        <div id="spelling-container" class="hidden mt-4">
+          <div class="relative">
+            <input type="text" id="spelling-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+              placeholder="請在此輸入答案..."
+              class="w-full px-4 py-3.5 text-base sm:text-lg rounded-xl border-2 border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 outline-none transition font-medium text-slate-900" />
+          </div>
+
+          <!-- Hint Area -->
+          <div id="hint-box" class="hidden mt-2.5 px-3.5 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm flex items-center justify-between">
+            <span>提示：<strong id="hint-text" class="font-mono tracking-wide"></strong></span>
+          </div>
+
+          <div class="mt-4 flex items-center gap-2.5">
+            <button type="button" id="btn-hint" onclick="showSpellingHint()"
+              class="px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-sm transition">
+              顯示提示
+            </button>
+            <button type="button" id="btn-submit-spelling" onclick="submitSpelling()"
+              class="flex-1 py-3 px-5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm sm:text-base shadow-sm transition">
+              送出答案 (Enter)
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Banner (Shown after answering) -->
+        <div id="feedback-area" class="hidden mt-6 pt-5 border-t border-slate-100 animate-pop">
+          <div id="feedback-box" class="p-4 rounded-xl border mb-4">
+            <div class="flex items-start gap-3">
+              <div id="feedback-icon" class="mt-0.5 shrink-0"></div>
+              <div class="flex-1 min-w-0">
+                <p id="feedback-title" class="font-bold text-base"></p>
+                <p id="feedback-detail" class="text-sm mt-1 break-words"></p>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-next" onclick="nextQuestion()"
+            class="w-full py-3.5 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base transition flex items-center justify-center gap-2">
+            <span id="btn-next-text">下一題 (Enter / Space)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Keyboard Shortcut Legend -->
+      <p class="text-center text-xs text-slate-400 mt-4 hidden sm:block">
+        快捷鍵提示：選擇題按 <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">1</kbd>–<kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">4</kbd> 作答，按 <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">Enter</kbd> 進入下一題，按 <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">R</kbd> 朗讀英文
+      </p>
+    </section>
+
+    <!-- ==================== VIEW 3: QUIZ RESULTS ==================== -->
+    <section id="view-result" class="hidden animate-pop max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 card-shadow p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-4 border border-teal-100">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">測驗完成！</h2>
+        <p class="text-sm text-slate-500 mt-1" id="result-subtitle">本次財報英文詞彙練習成績結算</p>
+
+        <!-- Score Metrics -->
+        <div class="grid grid-cols-3 gap-3 my-6">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-xs text-slate-500 font-medium">正確率</p>
+            <p id="res-accuracy" class="text-2xl sm:text-3xl font-bold text-teal-600 mt-1">0%</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100">
+            <p class="text-xs text-emerald-700 font-medium">答對題數</p>
+            <p id="res-correct" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-50/60 border border-rose-100">
+            <p class="text-xs text-rose-700 font-medium">答錯題數</p>
+            <p id="res-wrong" class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Session Wrong Words List -->
+        <div id="session-mistakes-wrapper" class="hidden text-left mb-6">
+          <h3 class="text-sm font-bold text-slate-700 mb-2.5 flex items-center justify-between">
+            <span>本次答錯詞彙複習（已自動加入錯題本）</span>
+          </h3>
+          <div id="session-mistakes-list" class="max-h-60 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/50">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="btn-retry-session-wrong" onclick="startQuiz(true)" class="hidden flex-1 py-3 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition shadow-sm">
+            針對錯題重新測驗
+          </button>
+          <button onclick="startQuiz(false)" class="flex-1 py-3 px-5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition shadow-sm">
+            再測一次相同設定
+          </button>
+          <button onclick="switchView('setup')" class="flex-1 py-3 px-5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition">
+            返回測驗設定
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: WRONG NOTEBOOK ==================== -->
+    <section id="view-wrong" class="hidden animate-pop">
+      <div class="bg-white rounded-2xl border border-slate-200 card-shadow p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <span>個人錯題本</span>
+              <span id="wrong-view-count" class="px-2.5 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-bold">0 題</span>
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">答錯的單字會自動紀錄於此，在錯題測驗中答對後可自動移除</p>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button id="btn-clear-wrong" onclick="clearAllWrong()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs sm:text-sm font-semibold transition">
+              清空全部
+            </button>
+            <button id="btn-quiz-all-wrong" onclick="startWrongNotebookQuiz()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>針對錯題重新測驗</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="wrong-list-container" class="mt-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: GLOSSARY ==================== -->
+    <section id="view-glossary" class="hidden animate-pop">
+      <div class="bg-white rounded-2xl border border-slate-200 card-shadow p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">會計與財報單字總表</h2>
+            <p class="text-sm text-slate-500 mt-0.5">支援即時中英文關鍵字搜尋與語音發音，方便考前快速總複習</p>
+          </div>
+
+          <!-- Search & Category Filter -->
+          <div class="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
+            <select id="glossary-cat-filter" onchange="renderGlossary()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 outline-none focus:border-teal-600">
+              <option value="all">全部分類</option>
+              <option value="income">綜合損益表相關</option>
+              <option value="balance">資產負債表與權益</option>
+            </select>
+            <div class="relative flex-1 sm:w-64">
+              <input type="text" id="glossary-search" oninput="renderGlossary()" placeholder="搜尋英文或中文..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between text-xs text-slate-500">
+          <span id="glossary-result-count">顯示 122 筆詞彙</span>
+          <span>點擊喇叭圖示可聆聽英文發音</span>
+        </div>
+
+        <div id="glossary-list" class="mt-3 divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-5 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white mt-auto">
+    會計與財務英文單字互動學習系統 ・ 支援離線瀏覽與自動錯題追蹤
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. COMPLETE VOCABULARY DATABASE
+     * Contains every item from the user's specification, deduplicated cleanly while
+     * preserving distinct accounting terms and categorized into 'income' (綜合損益表)
+     * or 'balance' (資產負債表與權益).
+     * ============================================================================
+     */
+    const VOCAB_DATA = [
+      // --- 綜合損益表及基本詞彙 (Income Statement & General) ---
+      { id: 1, en: "limited", zh: "股份有限公司", cat: "income" },
+      { id: 2, en: "subsidiaries", zh: "子公司", cat: "income" },
+      { id: 3, en: "consolidated", zh: "合併的", cat: "income" },
+      { id: 4, en: "notes", zh: "附註", cat: "income" },
+      { id: 5, en: "net revenue", zh: "營業收入淨額", cat: "income" },
+      { id: 6, en: "COST OF REVENUE", zh: "營業成本", cat: "income" },
+      { id: 7, en: "Cost of goods sold", zh: "營業成本", cat: "income" },
+      { id: 8, en: "GROSS PROFIT", zh: "營業毛利", cat: "income" },
+      { id: 9, en: "OPERATING EXPENSES", zh: "營業費用", cat: "income" },
+      { id: 10, en: "Research and development (R&D expense)", zh: "研究發展費用", cat: "income" },
+      { id: 11, en: "General and administrative", zh: "管理費用", cat: "income" },
+      { id: 12, en: "Marketing", zh: "行銷費用", cat: "income" },
+      { id: 13, en: "OTHER OPERATING INCOME AND EXPENSES, NET", zh: "其他營業收益及費損淨額", cat: "income" },
+      { id: 14, en: "INCOME FROM OPERATIONS", zh: "營業淨利 (主業淨利)", cat: "income" },
+      { id: 15, en: "NON-OPERATING INCOME AND EXPENSES", zh: "營業外收入及支出", cat: "income" },
+      { id: 16, en: "associates", zh: "採用權益法認列之關聯企業", cat: "income" },
+      { id: 17, en: "Share of profits", zh: "損益份額", cat: "income" },
+      { id: 18, en: "Share of profits of associates", zh: "採用權益法認列之關聯企業損益份額", cat: "income" },
+      { id: 19, en: "Interest income", zh: "利息收入", cat: "income" },
+      { id: 20, en: "Interest revenue", zh: "利息收入", cat: "income" },
+      { id: 21, en: "Other income", zh: "其他收入", cat: "income" },
+      { id: 22, en: "Foreign", zh: "外幣", cat: "income" },
+      { id: 23, en: "Foreign exchange gain, net", zh: "外幣兌換淨益", cat: "income" },
+      { id: 24, en: "Finance costs", zh: "財務成本", cat: "income" },
+      { id: 25, en: "Other gains and losses, net", zh: "其他利益及損失淨額", cat: "income" },
+      { id: 26, en: "INCOME BEFORE INCOME TAX", zh: "稅前淨利", cat: "income" },
+      { id: 27, en: "Income tax expense", zh: "所得稅費用", cat: "income" },
+      { id: 28, en: "NET INCOME", zh: "淨利", cat: "income" },
+      { id: 29, en: "OTHER COMPREHENSIVE INCOME (LOSS)", zh: "其他綜合損益", cat: "income" },
+      { id: 30, en: "Reclassified", zh: "重分類", cat: "income" },
+      { id: 31, en: "Items", zh: "項目", cat: "income" },
+      { id: 32, en: "Items that will not be reclassified subsequently to profit or loss", zh: "不重分類至損益之項目", cat: "income" },
+      { id: 33, en: "Remeasurement", zh: "再衡量數", cat: "income" },
+      { id: 34, en: "defined benefit obligation", zh: "確定福利計劃", cat: "income" },
+      { id: 35, en: "Remeasurement of defined benefit obligation", zh: "確定福利計劃之再衡量數", cat: "income" },
+      { id: 36, en: "Unrealized gain on investments", zh: "投資未實現評價損益", cat: "income" },
+      { id: 37, en: "in equity instruments", zh: "權益工具", cat: "income" },
+      { id: 38, en: "at fair value", zh: "按公允價值", cat: "income" },
+      { id: 39, en: "through other comprehensive income", zh: "透過其他綜合損益", cat: "income" },
+      { id: 40, en: "Unrealized gain on investments in equity instruments at fair value through other comprehensive income", zh: "透過其他綜合損益按公允價值衡量之權益工具投資未實現評價損益", cat: "income" },
+      { id: 41, en: "hedging", zh: "避險", cat: "income" },
+      { id: 42, en: "instruments", zh: "工具", cat: "income" },
+      { id: 43, en: "Gain (loss) on hedging instruments", zh: "避險工具之損益", cat: "income" },
+      { id: 44, en: "Share of other comprehensive loss", zh: "其他綜合損益份額", cat: "income" },
+      { id: 45, en: "Share of other comprehensive loss of associates", zh: "採用權益法認列之關聯企業之其他綜合損益份額", cat: "income" },
+      { id: 46, en: "Income tax benefit (expense)", zh: "所得稅利益(費用)", cat: "income" },
+      { id: 47, en: "related to", zh: "相關", cat: "income" },
+      { id: 48, en: "items that will not be reclassified subsequently", zh: "不重分類之項目", cat: "income" },
+      { id: 49, en: "Income tax benefit (expense) related to items that will not be reclassified subsequently", zh: "與不重分類之項目相關之所得稅利益(費用)", cat: "income" },
+      { id: 50, en: "hedging instruments", zh: "避險工具", cat: "income" },
+      { id: 51, en: "Loss on hedging instruments", zh: "避險工具之損益", cat: "income" },
+      { id: 52, en: "Share of other comprehensive income (loss) of Associates", zh: "採用權益法認列之關聯企業之其他綜合損益份額", cat: "income" },
+      { id: 53, en: "other comprehensive income (loss), net of income tax", zh: "本年度其他綜合損益 (稅後淨額)", cat: "income" },
+      { id: 54, en: "TOTAL COMPREHENSIVE INCOME", zh: "本年度綜合損益總額", cat: "income" },
+      { id: 55, en: "ATTRIBUTABLE TO", zh: "歸屬於", cat: "income" },
+      { id: 56, en: "parent", zh: "母公司", cat: "income" },
+      { id: 57, en: "Shareholders of the parent", zh: "母公司業主", cat: "income" },
+      { id: 58, en: "Non-controlling interests", zh: "非控制權益", cat: "income" },
+      { id: 59, en: "EARNINGS PER SHARE (EPS)", zh: "每股盈餘", cat: "income" },
+      { id: 60, en: "Basic earnings per share", zh: "基本每股盈餘", cat: "income" },
+      { id: 61, en: "Diluted earnings per share", zh: "稀釋每股盈餘", cat: "income" },
+
+      // --- 資產負債表與權益 (Balance Sheet & Equity) ---
+      { id: 62, en: "ASSETS", zh: "資產", cat: "balance" },
+      { id: 63, en: "CURRENT ASSETS", zh: "流動資產", cat: "balance" },
+      { id: 64, en: "cash equivalents", zh: "約當現金", cat: "balance" },
+      { id: 65, en: "Financial assets", zh: "金融資產", cat: "balance" },
+      { id: 66, en: "at fair value", zh: "按公允價值衡量", cat: "balance" },
+      { id: 67, en: "through profit or loss", zh: "透過損益", cat: "balance" },
+      { id: 68, en: "Financial assets at fair value through profit or loss", zh: "透過損益按公允價值衡量之金融資產", cat: "balance" },
+      { id: 69, en: "Financial assets at fair value through other comprehensive income", zh: "透過其他綜合損益按公允價值衡量之金融資產", cat: "balance" },
+      { id: 70, en: "Amortized cost", zh: "攤銷後成本", cat: "balance" },
+      { id: 71, en: "Financial assets at amortized cost", zh: "按攤銷後成本衡量之金融資產", cat: "balance" },
+      { id: 72, en: "Hedging financial assets", zh: "避險之金融資產", cat: "balance" },
+      { id: 73, en: "Notes and accounts receivable, net", zh: "應收票據及帳款淨額", cat: "balance" },
+      { id: 74, en: "Receivables", zh: "應收款項", cat: "balance" },
+      { id: 75, en: "Related parties", zh: "關係人", cat: "balance" },
+      { id: 76, en: "Receivables from related parties", zh: "應收關係人款項", cat: "balance" },
+      { id: 77, en: "Other receivables from related parties", zh: "其他應收關係人款項", cat: "balance" },
+      { id: 78, en: "Inventory", zh: "存貨", cat: "balance" },
+      { id: 79, en: "Inventories", zh: "存貨", cat: "balance" },
+      { id: 80, en: "Other financial assets", zh: "其他金融資產", cat: "balance" },
+      { id: 81, en: "Other current assets", zh: "其他流動資產", cat: "balance" },
+      { id: 82, en: "NONCURRENT ASSETS", zh: "非流動資產", cat: "balance" },
+      { id: 83, en: "equity method", zh: "權益法", cat: "balance" },
+      { id: 84, en: "Investments accounted for using equity method", zh: "採用權益法之投資", cat: "balance" },
+      { id: 85, en: "Property, plant and equipment (PPE)", zh: "不動產、廠房及設備 (固定資產)", cat: "balance" },
+      { id: 86, en: "Right-of-use assets", zh: "使用權資產", cat: "balance" },
+      { id: 87, en: "Tangible", zh: "有形的", cat: "balance" },
+      { id: 88, en: "Intangible assets", zh: "無形資產", cat: "balance" },
+      { id: 89, en: "Deferred", zh: "遞延", cat: "balance" },
+      { id: 90, en: "Deferred income tax assets", zh: "遞延所得稅資產", cat: "balance" },
+      { id: 91, en: "Refundable deposits", zh: "存出保證金", cat: "balance" },
+      { id: 92, en: "Other noncurrent assets", zh: "其他非流動資產", cat: "balance" },
+      { id: 93, en: "LIABILITIES AND EQUITY", zh: "負債與權益", cat: "balance" },
+      { id: 94, en: "CURRENT LIABILITIES", zh: "流動負債", cat: "balance" },
+      { id: 95, en: "Financial liabilities", zh: "金融負債", cat: "balance" },
+      { id: 96, en: "Financial liabilities at fair value through profit or loss", zh: "透過損益按公允價值衡量之金融負債", cat: "balance" },
+      { id: 97, en: "Hedging financial liabilities", zh: "避險之金融負債", cat: "balance" },
+      { id: 98, en: "Accounts payable", zh: "應付帳款", cat: "balance" },
+      { id: 99, en: "Payable", zh: "應付款項", cat: "balance" },
+      { id: 100, en: "Payables to related parties", zh: "應付關係人款項", cat: "balance" },
+      { id: 101, en: "Salary", zh: "薪水", cat: "balance" },
+      { id: 102, en: "Bonus", zh: "獎金", cat: "balance" },
+      { id: 103, en: "Salary and bonus payable", zh: "應付薪資及獎金", cat: "balance" },
+      { id: 104, en: "Accrued", zh: "應計/應付", cat: "balance" },
+      { id: 105, en: "bonus to employees", zh: "員工酬勞", cat: "balance" },
+      { id: 106, en: "directors", zh: "董事", cat: "balance" },
+      { id: 107, en: "compensation to directors", zh: "董事酬勞", cat: "balance" },
+      { id: 108, en: "Accrued profit sharing bonus to employees and compensation to directors", zh: "應付員工酬勞及董事酬勞", cat: "balance" },
+      { id: 109, en: "Payables to contractors and equipment suppliers", zh: "應付工程及設備款", cat: "balance" },
+      { id: 110, en: "Cash dividends payable", zh: "應付現金股利", cat: "balance" },
+      { id: 111, en: "Income tax payable", zh: "應付所得稅", cat: "balance" },
+      { id: 112, en: "Long-term liabilities - current portion", zh: "一年內到期長期負債", cat: "balance" },
+      { id: 113, en: "Accrued expenses and other current liabilities", zh: "應付費用及其他流動負債", cat: "balance" },
+      { id: 114, en: "NONCURRENT LIABILITIES", zh: "非流動負債", cat: "balance" },
+      { id: 115, en: "Bonds payable", zh: "應付公司債", cat: "balance" },
+      { id: 116, en: "Long-term bank loans", zh: "長期銀行借款", cat: "balance" },
+      { id: 117, en: "Deferred income tax liabilities", zh: "遞延所得稅負債", cat: "balance" },
+      { id: 118, en: "Lease liabilities", zh: "租賃負債", cat: "balance" },
+      { id: 119, en: "Net defined benefit liability", zh: "淨確定福利負債", cat: "balance" },
+      { id: 120, en: "Guarantee deposits", zh: "存入保證金", cat: "balance" },
+      { id: 121, en: "EQUITY ATTRIBUTABLE TO SHAREHOLDERS OF THE PARENT", zh: "歸屬於母公司股東之權益", cat: "balance" },
+      { id: 122, en: "Capital stock (share capital)", zh: "股本", cat: "balance" },
+      { id: 123, en: "Capital surplus (share premium)", zh: "資本公積", cat: "balance" },
+      { id: 124, en: "Retained earnings", zh: "保留盈餘", cat: "balance" },
+      { id: 125, en: "Appropriated as", zh: "分配 /指撥", cat: "balance" },
+      { id: 126, en: "legal", zh: "法定", cat: "balance" },
+      { id: 127, en: "capital reserve", zh: "盈餘公積", cat: "balance" },
+      { id: 128, en: "Appropriated as legal capital reserve", zh: "法定盈餘公積", cat: "balance" },
+      { id: 129, en: "Appropriated as special capital reserve", zh: "特別盈餘公積", cat: "balance" },
+      { id: 130, en: "Unappropriated earnings", zh: "未分配盈餘", cat: "balance" },
+      { id: 131, en: "NON - CONTROLLING INTERESTS", zh: "非控制權益 (少數股權)", cat: "balance" }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. APPLICATION STATE & STORAGE
+     * ============================================================================
+     */
+    const STORAGE_KEY_WRONG = 'accounting_vocab_wrong_ids_v1';
+
+    let config = {
+      mode: 'choice',       // 'choice' | 'spelling'
+      direction: 'en2zh',   // 'en2zh' | 'zh2en' | 'mixed'
+      category: 'all',      // 'all' | 'income' | 'balance'
+      limit: '20'           // '10' | '20' | '50' | 'all'
+    };
+
+    let quizState = {
+      active: false,
+      isWrongRetryMode: false,
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      answered: false,
+      sessionMistakes: [],
+      hintLevel: 0
+    };
+
+    let wrongIds = new Set();
+
+    // Load persisted wrong IDs safely
+    function loadWrongIds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_WRONG);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            wrongIds = new Set(arr);
+          }
+        }
+      } catch (e) {
+        console.warn('Unable to read localStorage:', e);
+      }
+      updateWrongBadges();
+    }
+
+    function saveWrongIds() {
+      try {
+        localStorage.setItem(STORAGE_KEY_WRONG, JSON.stringify([...wrongIds]));
+      } catch (e) {
+        console.warn('Unable to save localStorage:', e);
+      }
+      updateWrongBadges();
+    }
+
+    function updateWrongBadges() {
+      const count = wrongIds.size;
+      document.getElementById('wrong-badge').textContent = count;
+      const viewCountEl = document.getElementById('wrong-view-count');
+      if (viewCountEl) viewCountEl.textContent = `${count} 題`;
+    }
+
+    /**
+     * ============================================================================
+     * 3. UI HELPERS & NAVIGATION
+     * ============================================================================
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center justify-between gap-3 animate-pop ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function switchView(viewName) {
+      const views = ['setup', 'quiz', 'result', 'wrong', 'glossary'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Update nav tab styles
+      ['setup', 'wrong', 'glossary'].forEach(tab => {
+        const btn = document.getElementById(`nav-${tab}`);
+        if (!btn) return;
+        if (tab === viewName) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-teal-700 shadow-sm flex items-center gap-1.5';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+        }
+      });
+
+      if (viewName === 'wrong') renderWrongNotebook();
+      if (viewName === 'glossary') renderGlossary();
+      if (viewName !== 'quiz') quizState.active = false;
+    }
+
+    function selectOption(group, value) {
+      config[group] = value;
+      const buttons = document.querySelectorAll(`.option-btn[data-group="${group}"]`);
+      buttons.forEach(btn => {
+        const isSelected = btn.getAttribute('data-value') === value;
+        if (isSelected) {
+          btn.classList.remove('border-slate-200', 'hover:border-slate-300', 'bg-white');
+          btn.classList.add('border-teal-600', 'bg-teal-50/50', 'active-opt');
+          // Update title color inside mode card if present
+          const title = btn.querySelector('span.font-bold');
+          if (title) {
+            title.classList.remove('text-slate-800');
+            title.classList.add('text-teal-900');
+          }
+        } else {
+          btn.classList.remove('border-teal-600', 'bg-teal-50/50', 'active-opt');
+          btn.classList.add('border-slate-200', 'hover:border-slate-300', 'bg-white');
+          const title = btn.querySelector('span.font-bold');
+          if (title) {
+            title.classList.remove('text-teal-900');
+            title.classList.add('text-slate-800');
+          }
+        }
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 4. SPEECH SYNTHESIS (ENGLISH PRONUNCIATION)
+     * ============================================================================
+     */
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('您的瀏覽器不支援語音朗讀功能', 'warning');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        // Clean parenthetical acronyms like (PPE) or (EPS) slightly for natural reading if needed, or read directly
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.92;
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        console.warn('Speech error:', e);
+      }
+    }
+
+    function speakCurrentEnglish() {
+      if (!quizState.active || !quizState.questions[quizState.currentIndex]) return;
+      const q = quizState.questions[quizState.currentIndex];
+      speakText(q.word.en);
+    }
+
+    /**
+     * ============================================================================
+     * 5. QUIZ GENERATION & FLEXIBLE MATCHING ENGINE
+     * ============================================================================
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz(retrySessionMistakes = false, customWordList = null) {
+      let pool = [];
+
+      if (customWordList && customWordList.length > 0) {
+        pool = [...customWordList];
+        quizState.isWrongRetryMode = true;
+      } else if (retrySessionMistakes && quizState.sessionMistakes.length > 0) {
+        pool = [...quizState.sessionMistakes];
+        quizState.isWrongRetryMode = true;
+      } else {
+        quizState.isWrongRetryMode = false;
+        pool = VOCAB_DATA.filter(item => {
+          if (config.category === 'all') return true;
+          return item.cat === config.category;
+        });
+      }
+
+      if (pool.length === 0) {
+        showToast('沒有符合條件的題目可供測驗', 'warning');
+        return;
+      }
+
+      let shuffled = shuffleArray(pool);
+
+      if (!retrySessionMistakes && !customWordList && config.limit !== 'all') {
+        const num = parseInt(config.limit, 10);
+        shuffled = shuffled.slice(0, Math.min(num, shuffled.length));
+      }
+
+      // Build question objects with direction & choices
+      const questions = shuffled.map(word => {
+        let dir = config.direction;
+        if (dir === 'mixed') {
+          dir = Math.random() < 0.5 ? 'en2zh' : 'zh2en';
+        }
+
+        const options = generateChoices(word, dir);
+        return {
+          word,
+          dir, // 'en2zh' or 'zh2en'
+          options
+        };
+      });
+
+      quizState = {
+        active: true,
+        isWrongRetryMode: quizState.isWrongRetryMode,
+        questions,
+        currentIndex: 0,
+        score: 0,
+        answered: false,
+        sessionMistakes: [],
+        hintLevel: 0
+      };
+
+      switchView('quiz');
+      renderCurrentQuestion();
+    }
+
+    function startWrongNotebookQuiz() {
+      if (wrongIds.size === 0) {
+        showToast('錯題本目前是空的！', 'info');
+        return;
+      }
+      const list = VOCAB_DATA.filter(w => wrongIds.has(w.id));
+      startQuiz(false, list);
+    }
+
+    function generateChoices(targetWord, dir) {
+      const targetAnswer = dir === 'en2zh' ? targetWord.zh : targetWord.en;
+      const normTarget = normalizeAnswer(targetAnswer);
+
+      // Prefer distractors from the same category first for realistic challenge
+      const sameCat = VOCAB_DATA.filter(w => w.id !== targetWord.id && w.cat === targetWord.cat);
+      const otherCat = VOCAB_DATA.filter(w => w.id !== targetWord.id && w.cat !== targetWord.cat);
+      const candidates = [...shuffleArray(sameCat), ...shuffleArray(otherCat)];
+
+      const distractors = [];
+      const seenNormalized = new Set([normTarget]);
+
+      for (const item of candidates) {
+        const text = dir === 'en2zh' ? item.zh : item.en;
+        const norm = normalizeAnswer(text);
+        if (!seenNormalized.has(norm)) {
+          seenNormalized.add(norm);
+          distractors.push({ text, isCorrect: false });
+          if (distractors.length === 3) break;
+        }
+      }
+
+      const allOptions = [
+        { text: targetAnswer, isCorrect: true },
+        ...distractors
+      ];
+      return shuffleArray(allOptions);
+    }
+
+    /**
+     * Flexible normalization for spelling comparison:
+     * - Converts full-width characters/spaces to half-width
+     * - Lowercases everything
+     * - Removes parenthetical notes like (R&D expense) or (主業淨利) for optional matching
+     * - Strips punctuation differences (commas, hyphens, slashes) and collapses whitespace
+     */
+    function normalizeAnswer(str, stripParentheses = true) {
+      if (!str) return '';
+      // Convert full-width ASCII variants to half-width
+      let s = str.replace(/[\uff01-\uff5e]/g, ch =>
+        String.fromCharCode(ch.charCodeAt(0) - 0xfee0)
+      ).replace(/\u3000/g, ' ');
+
+      s = s.toLowerCase();
+
+      if (stripParentheses) {
+        s = s.replace(/\([^)]*\)/g, ' ');
+      }
+
+      // Replace punctuation/symbols with space, collapse spaces
+      s = s.replace(/[,\-\/\.&'"]/g, ' ')
+           .replace(/\s+/g, ' ')
+           .trim();
+      return s;
+    }
+
+    function checkSpellingMatch(userInput, correctAnswer) {
+      const cleanUserFull = normalizeAnswer(userInput, false);
+      const cleanUserNoParen = normalizeAnswer(userInput, true);
+
+      const cleanTargetFull = normalizeAnswer(correctAnswer, false);
+      const cleanTargetNoParen = normalizeAnswer(correctAnswer, true);
+
+      if (!cleanUserFull) return false;
+
+      // Exact normalized match (with or without parenthetical notes)
+      if (cleanUserFull === cleanTargetFull || cleanUserNoParen === cleanTargetNoParen) {
+        return true;
+      }
+
+      // Also support Chinese answers separated by "/" e.g. "應計/應付" or "分配 /指撥"
+      if (correctAnswer.includes('/')) {
+        const parts = correctAnswer.split('/').map(p => normalizeAnswer(p, true)).filter(Boolean);
+        if (parts.includes(cleanUserNoParen)) return true;
+      }
+
+      // Also support English terms with parenthetical alias e.g. "Capital stock (share capital)" -> user types "share capital"
+      const parenMatch = correctAnswer.match(/\(([^)]+)\)/);
+      if (parenMatch && parenMatch[1]) {
+        const insideParen = normalizeAnswer(parenMatch[1], false);
+        if (insideParen && cleanUserFull === insideParen) return true;
+      }
+
+      return false;
+    }
+
+    /**
+     * ============================================================================
+     * 6. RENDERING QUIZ QUESTION & HANDLING ANSWERS
+     * ============================================================================
+     */
+    function renderCurrentQuestion() {
+      const q = quizState.questions[quizState.currentIndex];
+      const total = quizState.questions.length;
+      const currentNum = quizState.currentIndex + 1;
+
+      quizState.answered = false;
+      quizState.hintLevel = 0;
+
+      // Update Header Progress
+      document.getElementById('quiz-progress-text').textContent = `${currentNum} / ${total}`;
+      document.getElementById('quiz-score-text').textContent = quizState.score;
+      document.getElementById('quiz-progress-bar').style.width = `${(currentNum / total) * 100}%`;
+
+      // Update Badges
+      const dirBadge = document.getElementById('q-direction-badge');
+      const catBadge = document.getElementById('q-category-badge');
+      const instructionEl = document.getElementById('q-instruction');
+      const promptEl = document.getElementById('q-prompt');
+      const speakBtn = document.getElementById('btn-speak');
+
+      if (q.dir === 'en2zh') {
+        dirBadge.textContent = '英翻中';
+        dirBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100';
+        instructionEl.textContent = config.mode === 'choice' ? '請選出正確的中文翻譯' : '請輸入對應的中文翻譯';
+        promptEl.textContent = q.word.en;
+        speakBtn.classList.remove('invisible');
+      } else {
+        dirBadge.textContent = '中翻英';
+        dirBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-100';
+        instructionEl.textContent = config.mode === 'choice' ? '請選出正確的英文財報術語' : '請拼寫出對應的英文財報術語';
+        promptEl.textContent = q.word.zh;
+        // Hide speak button before answering zh->en so it doesn't spoil the answer!
+        speakBtn.classList.add('invisible');
+      }
+
+      catBadge.textContent = q.word.cat === 'income' ? '綜合損益表' : '資產負債與權益';
+
+      // Hide Feedback Area
+      document.getElementById('feedback-area').classList.add('hidden');
+
+      const choiceContainer = document.getElementById('choice-container');
+      const spellingContainer = document.getElementById('spelling-container');
+
+      if (config.mode === 'choice') {
+        choiceContainer.classList.remove('hidden');
+        spellingContainer.classList.add('hidden');
+        renderChoices(q.options);
+      } else {
+        choiceContainer.classList.add('hidden');
+        spellingContainer.classList.remove('hidden');
+        const input = document.getElementById('spelling-input');
+        input.value = '';
+        input.disabled = false;
+        input.className = 'w-full px-4 py-3.5 text-base sm:text-lg rounded-xl border-2 border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 outline-none transition font-medium text-slate-900';
+        document.getElementById('hint-box').classList.add('hidden');
+        document.getElementById('btn-hint').disabled = false;
+        document.getElementById('btn-submit-spelling').disabled = false;
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function renderChoices(options) {
+      const container = document.getElementById('choice-container');
+      container.innerHTML = '';
+
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `choice-btn-${idx}`;
+        btn.onclick = () => handleChoiceSelect(idx);
+        btn.className = 'w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 transition-all flex items-center gap-3.5 group active:scale-[0.99]';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-teal-600 group-hover:text-white text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+            ${idx + 1}
+          </span>
+          <span class="font-medium text-slate-800 text-sm sm:text-base leading-snug break-words">${opt.text}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function handleChoiceSelect(selectedIdx) {
+      if (quizState.answered) return;
+      quizState.answered = true;
+
+      const q = quizState.questions[quizState.currentIndex];
+      const chosen = q.options[selectedIdx];
+      const isCorrect = chosen.isCorrect;
+
+      // Style all choice buttons
+      q.options.forEach((opt, idx) => {
+        const btn = document.getElementById(`choice-btn-${idx}`);
+        btn.disabled = true;
+        const badge = btn.querySelector('span:first-child');
+
+        if (opt.isCorrect) {
+          btn.className = 'w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 flex items-center gap-3.5 transition-all';
+          badge.className = 'w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0';
+          badge.innerHTML = '✓';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-950 flex items-center gap-3.5 transition-all animate-shake';
+          badge.className = 'w-7 h-7 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0';
+          badge.innerHTML = '✕';
+        } else {
+          btn.className = 'w-full text-left p-4 rounded-xl border-2 border-slate-100 bg-slate-50/50 text-slate-400 flex items-center gap-3.5 opacity-65';
+        }
+      });
+
+      finalizeQuestionResult(isCorrect);
+    }
+
+    function showSpellingHint() {
+      if (quizState.answered) return;
+      const q = quizState.questions[quizState.currentIndex];
+      const target = q.dir === 'en2zh' ? q.word.zh : q.word.en;
+
+      quizState.hintLevel++;
+      const hintBox = document.getElementById('hint-box');
+      const hintText = document.getElementById('hint-text');
+      hintBox.classList.remove('hidden');
+
+      if (q.dir === 'zh2en') {
+        // Reveal first letters of each word, then more letters on second click
+        const words = target.split(' ');
+        const masked = words.map(w => {
+          if (w.length <= 2) return quizState.hintLevel >= 2 ? w : w[0] + '_'.repeat(w.length - 1);
+          const showCount = Math.min(w.length, quizState.hintLevel === 1 ? 1 : Math.ceil(w.length / 2));
+          return w.slice(0, showCount) + '_'.repeat(w.length - showCount);
+        }).join(' ');
+        hintText.textContent = `${masked} (共 ${words.length} 個單字)`;
+      } else {
+        // Chinese hint: show character count and first character
+        const cleanZh = target.replace(/\([^)]*\)/g, '').trim();
+        const showChars = Math.min(cleanZh.length, quizState.hintLevel);
+        hintText.textContent = `${cleanZh.slice(0, showChars)}${'○'.repeat(Math.max(0, cleanZh.length - showChars))} (共 ${cleanZh.length} 字)`;
+      }
+    }
+
+    function submitSpelling() {
+      if (quizState.answered) return;
+      const input = document.getElementById('spelling-input');
+      const userVal = input.value.trim();
+
+      if (!userVal) {
+        input.classList.add('animate-shake', 'border-amber-400');
+        setTimeout(() => input.classList.remove('animate-shake', 'border-amber-400'), 400);
+        input.focus();
+        return;
+      }
+
+      quizState.answered = true;
+      input.disabled = true;
+      document.getElementById('btn-hint').disabled = true;
+      document.getElementById('btn-submit-spelling').disabled = true;
+
+      const q = quizState.questions[quizState.currentIndex];
+      const correctAnswer = q.dir === 'en2zh' ? q.word.zh : q.word.en;
+      const isCorrect = checkSpellingMatch(userVal, correctAnswer);
+
+      if (isCorrect) {
+        input.className = 'w-full px-4 py-3.5 text-base sm:text-lg rounded-xl border-2 border-emerald-500 bg-emerald-50/60 text-emerald-950 font-semibold outline-none';
+      } else {
+        input.className = 'w-full px-4 py-3.5 text-base sm:text-lg rounded-xl border-2 border-rose-500 bg-rose-50/60 text-rose-950 font-semibold outline-none animate-shake';
+      }
+
+      finalizeQuestionResult(isCorrect);
+    }
+
+    function finalizeQuestionResult(isCorrect) {
+      const q = quizState.questions[quizState.currentIndex];
+
+      // Reveal speak button now that answer is shown
+      document.getElementById('btn-speak').classList.remove('invisible');
+
+      if (isCorrect) {
+        quizState.score++;
+        document.getElementById('quiz-score-text').textContent = quizState.score;
+        // If practicing from wrong notebook and answered correctly, remove from wrong notebook
+        if (quizState.isWrongRetryMode && wrongIds.has(q.word.id)) {
+          wrongIds.delete(q.word.id);
+          saveWrongIds();
+        }
+      } else {
+        quizState.sessionMistakes.push(q.word);
+        wrongIds.add(q.word.id);
+        saveWrongIds();
+      }
+
+      // Render Feedback Banner
+      const feedbackArea = document.getElementById('feedback-area');
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackDetail = document.getElementById('feedback-detail');
+      const nextBtnText = document.getElementById('btn-next-text');
+
+      feedbackArea.classList.remove('hidden');
+
+      if (isCorrect) {
+        feedbackBox.className = 'p-4 rounded-xl border border-emerald-200 bg-emerald-50/80 text-emerald-900 mb-4';
+        feedbackIcon.innerHTML = `<svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+        feedbackTitle.textContent = '回答正確！';
+        feedbackDetail.innerHTML = `<span class="font-semibold">${q.word.en}</span> ＝ <span class="font-semibold">${q.word.zh}</span>`;
+      } else {
+        feedbackBox.className = 'p-4 rounded-xl border border-rose-200 bg-rose-50/80 text-rose-900 mb-4';
+        feedbackIcon.innerHTML = `<svg class="w-6 h-6 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+        feedbackTitle.textContent = '答錯了，已收錄至錯題本';
+        feedbackDetail.innerHTML = `正確答案：<span class="font-bold underline decoration-rose-400 underline-offset-2">${q.dir === 'en2zh' ? q.word.zh : q.word.en}</span><br><span class="text-xs text-rose-700 mt-1 inline-block">完整對照：${q.word.en} — ${q.word.zh}</span>`;
+      }
+
+      const isLast = quizState.currentIndex >= quizState.questions.length - 1;
+      nextBtnText.textContent = isLast ? '查看測驗結果 (Enter)' : '下一題 (Enter)';
+    }
+
+    function nextQuestion() {
+      if (!quizState.answered) return;
+
+      if (quizState.currentIndex < quizState.questions.length - 1) {
+        quizState.currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function quitQuiz() {
+      quizState.active = false;
+      switchView('setup');
+    }
+
+    function finishQuiz() {
+      quizState.active = false;
+      const total = quizState.questions.length;
+      const correct = quizState.score;
+      const wrong = total - correct;
+      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('res-correct').textContent = correct;
+      document.getElementById('res-wrong').textContent = wrong;
+
+      const mistakesWrapper = document.getElementById('session-mistakes-wrapper');
+      const mistakesList = document.getElementById('session-mistakes-list');
+      const retryBtn = document.getElementById('btn-retry-session-wrong');
+
+      if (quizState.sessionMistakes.length > 0) {
+        mistakesWrapper.classList.remove('hidden');
+        retryBtn.classList.remove('hidden');
+        mistakesList.innerHTML = quizState.sessionMistakes.map(w => `
+          <div class="p-3.5 flex items-center justify-between gap-3 bg-white">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 text-sm break-words">${w.en}</p>
+              <p class="text-xs text-slate-600 mt-0.5">${w.zh}</p>
+            </div>
+            <button onclick="speakText('${w.en.replace(/'/g, "\\'")}')" class="p-2 rounded-lg text-teal-600 hover:bg-teal-50 shrink-0" title="朗讀">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+            </button>
+          </div>
+        `).join('');
+      } else {
+        mistakesWrapper.classList.add('hidden');
+        retryBtn.classList.add('hidden');
+      }
+
+      switchView('result');
+    }
+
+    /**
+     * ============================================================================
+     * 7. WRONG NOTEBOOK & GLOSSARY VIEWS
+     * ============================================================================
+     */
+    function renderWrongNotebook() {
+      const container = document.getElementById('wrong-list-container');
+      const retryBtn = document.getElementById('btn-quiz-all-wrong');
+      const clearBtn = document.getElementById('btn-clear-wrong');
+
+      const wrongWords = VOCAB_DATA.filter(w => wrongIds.has(w.id));
+
+      if (wrongWords.length === 0) {
+        retryBtn.classList.add('opacity-50', 'pointer-events-none');
+        clearBtn.classList.add('opacity-50', 'pointer-events-none');
+        container.innerHTML = `
+          <div class="py-14 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <p class="font-bold text-slate-800">目前沒有錯題紀錄！</p>
+            <p class="text-xs text-slate-500 mt-1">在測驗中答錯的單字會自動出現在這裡方便複習。</p>
+          </div>
+        `;
+        return;
+      }
+
+      retryBtn.classList.remove('opacity-50', 'pointer-events-none');
+      clearBtn.classList.remove('opacity-50', 'pointer-events-none');
+
+      container.innerHTML = `
+        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+          ${wrongWords.map(w => `
+            <div class="p-4 flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-slate-900 text-sm sm:text-base break-words">${w.en}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-500">${w.cat === 'income' ? '綜合損益表' : '資產負債與權益'}</span>
+                </div>
+                <p class="text-sm text-slate-600 mt-1">${w.zh}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="speakText('${w.en.replace(/'/g, "\\'")}')" class="p-2 rounded-lg text-teal-600 hover:bg-teal-50 transition" title="朗讀英文">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                  </svg>
+                </button>
+                <button onclick="removeSingleWrong(${w.id})" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="從錯題本移除">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function removeSingleWrong(id) {
+      wrongIds.delete(id);
+      saveWrongIds();
+      renderWrongNotebook();
+      showToast('已從錯題本移除該單字', 'info');
+    }
+
+    function clearAllWrong() {
+      wrongIds.clear();
+      saveWrongIds();
+      renderWrongNotebook();
+      showToast('已清空所有錯題紀錄', 'info');
+    }
+
+    function renderGlossary() {
+      const keyword = (document.getElementById('glossary-search').value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('glossary-cat-filter').value;
+
+      const filtered = VOCAB_DATA.filter(item => {
+        const matchCat = catFilter === 'all' || item.cat === catFilter;
+        const matchKey = !keyword ||
+          item.en.toLowerCase().includes(keyword) ||
+          item.zh.toLowerCase().includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      document.getElementById('glossary-result-count').textContent = `顯示 ${filtered.length} / ${VOCAB_DATA.length} 筆詞彙`;
+
+      const listEl = document.getElementById('glossary-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">找不到符合「${keyword}」的會計單字</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((w, index) => `
+        <div class="p-3.5 sm:px-5 flex items-center justify-between gap-4 hover:bg-slate-50/90 transition bg-white">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-mono text-slate-400 w-7 shrink-0">${index + 1}.</span>
+              <span class="font-bold text-slate-900 text-sm sm:text-base break-words">${w.en}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-md ${w.cat === 'income' ? 'bg-indigo-50 text-indigo-600' : 'bg-teal-50 text-teal-700'}">
+                ${w.cat === 'income' ? '綜合損益表' : '資產負債與權益'}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600 mt-0.5 pl-9">${w.zh}</p>
+          </div>
+          <button onclick="speakText('${w.en.replace(/'/g, "\\'")}')" class="p-2.5 rounded-xl text-teal-600 hover:bg-teal-50 active:scale-95 transition shrink-0" title="朗讀英文發音">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * ============================================================================
+     * 8. KEYBOARD SHORTCUTS & INITIALIZATION
+     * ============================================================================
+     */
+    document.addEventListener('keydown', (e) => {
+      if (!quizState.active) return;
+
+      // Ignore shortcuts if user is typing in spelling input (except Enter)
+      const isInputFocused = document.activeElement && document.activeElement.id === 'spelling-input';
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (quizState.answered) {
+          nextQuestion();
+        } else if (config.mode === 'spelling') {
+          submitSpelling();
+        }
+        return;
+      }
+
+      if (isInputFocused) return;
+
+      // Number keys 1-4 for multiple choice
+      if (config.mode === 'choice' && !quizState.answered) {
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          const idx = parseInt(e.key, 10) - 1;
+          handleChoiceSelect(idx);
+        }
+      }
+
+      // Spacebar to advance after answering
+      if (e.key === ' ' && quizState.answered) {
+        e.preventDefault();
+        nextQuestion();
+      }
+
+      // 'R' key to pronounce English term
+      if (e.key.toLowerCase() === 'r') {
+        const speakBtn = document.getElementById('btn-speak');
+        if (!speakBtn.classList.contains('invisible')) {
+          speakCurrentEnglish();
+        }
+      }
+    });
+
+    // Initialize counts and storage on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const totalCount = VOCAB_DATA.length;
+      const incomeCount = VOCAB_DATA.filter(w => w.cat === 'income').length;
+      const balanceCount = VOCAB_DATA.filter(w => w.cat === 'balance').length;
+
+      document.getElementById('total-vocab-pill').textContent = `收錄 ${totalCount} 組詞彙`;
+      document.getElementById('count-all').textContent = totalCount;
+      document.getElementById('count-income').textContent = incomeCount;
+      document.getElementById('count-balance').textContent = balanceCount;
+
+      loadWrongIds();
+    });
+  </script>
+</body>
+</html>
